@@ -1,4 +1,4 @@
-# Reproducible 19-Driver Real-Only Package (`adam` Solver)
+# Reproducible 19-Driver Real-Only Package
 
 This folder is a self-contained, reproducible package for the **19-driver Real-Only LOSO** evaluation (`N = 2,754` windows, 15 features, fold-confined imputation and scaling).
 
