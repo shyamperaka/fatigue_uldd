@@ -1,0 +1,14 @@
+{
+  "Hybrid_After_vs_Hybrid_Before": {
+    "p_mcnemar": 2.2498155072188842e-10,
+    "p_wilcoxon": 0.006471836074680778
+  },
+  "Hybrid_After_vs_ANN_After": {
+    "p_mcnemar": 0.00048821955305924854,
+    "p_wilcoxon": 0.05224199364417618
+  },
+  "Hybrid_After_vs_XGB_After": {
+    "p_mcnemar": 1.3293929790984868e-06,
+    "p_wilcoxon": 0.11154509981109818
+  }
+}
