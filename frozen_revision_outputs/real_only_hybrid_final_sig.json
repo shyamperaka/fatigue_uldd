@@ -1,42 +1,14 @@
 {
-  "runtime_sec": 176.77,
-  "significance": {
-    "Hybrid_After_vs_Hybrid_Before": {
-      "p_mcnemar": 1.0186542953138377e-14,
-      "p_wilcoxon": 0.013040381210323118
-    },
-    "Hybrid_After_vs_ANN_After": {
-      "p_mcnemar": 3.9522021997166184e-07,
-      "p_wilcoxon": 0.05330926146131728
-    },
-    "Hybrid_After_vs_XGB_After": {
-      "p_mcnemar": 0.9120671518304257,
-      "p_wilcoxon": 0.8359764513584285
-    }
+  "Hybrid_After_vs_Hybrid_Before": {
+    "p_mcnemar": 2.2498155072188842e-10,
+    "p_wilcoxon": 0.006471836074680778
   },
-  "most_common_ann": {
-    "activation": "('tanh', 11)",
-    "alpha": "('1.0', 11)",
-    "hidden_layer_sizes": "('(16,)', 15)"
+  "Hybrid_After_vs_ANN_After": {
+    "p_mcnemar": 0.00048821955305924854,
+    "p_wilcoxon": 0.05224199364417618
   },
-  "most_common_xgb": {
-    "subsample": "('0.7', 7)",
-    "reg_lambda": "('10.0', 13)",
-    "reg_alpha": "('1.0', 16)",
-    "n_estimators": "('200', 18)",
-    "min_child_weight": "('10', 8)",
-    "max_depth": "('2', 17)",
-    "learning_rate": "('0.05', 11)",
-    "colsample_bytree": "('0.8', 14)"
-  },
-  "most_common_hyb_xgb": {
-    "subsample": "('0.8', 15)",
-    "reg_lambda": "('10.0', 15)",
-    "reg_alpha": "('1.0', 16)",
-    "n_estimators": "('200', 16)",
-    "min_child_weight": "('10', 10)",
-    "max_depth": "('2', 16)",
-    "learning_rate": "('0.05', 11)",
-    "colsample_bytree": "('0.8', 12)"
+  "Hybrid_After_vs_XGB_After": {
+    "p_mcnemar": 1.3293929790984868e-06,
+    "p_wilcoxon": 0.11154509981109818
   }
 }
