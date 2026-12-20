@@ -1,54 +1,44 @@
-# Leak-Free Real-Only (19 Drivers, Zero Synthetic Data) Hyperparameter & Performance Tables
+# 100% Leak-Free Strictly Nested 19-Driver Real-Only Tables (`adam` Solver)
 
-All results below are evaluated strictly on the **19 real drivers (`N = 2,754` windows, 15 features, zero synthetic data)** with `SimpleImputer` and `StandardScaler` fit strictly inside each LOSO training fold, and **6-fold `GroupKFold` out-of-fold (OOF) Stage-1 predictions** for the Hybrid model to eliminate in-sample Stage-1 overfitting.
+All results below are evaluated strictly on the **19 real drivers (`N = 2,754` windows, 15 features)** with:
+- `SimpleImputer(median)` + `StandardScaler()` inside an sklearn `Pipeline` for every inner `GroupKFold(6)` fold (no inner-fold preprocessing leakage).
+- Independent `GridSearchCV` / `RandomizedSearchCV` (`GroupKFold(6)`) inside each of the 19 outer 18-driver LOSO training folds (no hyperparameter selection leakage).
 
-**Table X. Hyperparameter configurations before and after optimisation (Real-Only, Zero Synthetic Data)**
+**Table X. Hyperparameter search spaces and most frequently selected values across the 19 outer folds**
 
-| Model | Hyperparameter | Before optimisation | After optimisation |
+| Model | Parameter | Before optimisation (Default) | After optimisation (Nested `GroupKFold(6)` mode across 19 folds) |
 | :--- | :--- | :--- | :--- |
-| **ANN** | Learning rate | `0.001` (`constant`, default) | `0.001` (`constant`, default) |
-| | Hidden-layer configuration | `(100,)` (default) | `(16, 8)` |
-| | Number of epochs | `200` (`max_iter=200`, default) | `200` (`max_iter=200`) |
-| | Batch size | `auto` (`min(200, n_samples)`, default) | `auto` (`min(200, n_samples)`, default) |
-| | Activation function | `relu` (default) | `relu` |
-| | Optimiser | `adam` (default) | `adam` (default) |
-| | Dropout rate | N/A (not supported in `MLPClassifier`) | N/A (not supported in `MLPClassifier`) |
-| | Other relevant parameter | `alpha=0.0001`, `random_state=42` | `alpha=0.0001`, `random_state=42` |
-| **XGBoost** | `n_estimators` | `100` (default) | `300` |
-| | `max_depth` | `6` (default) | `3` |
-| | `learning_rate` | `0.3` (default) | `0.05` |
-| | `min_child_weight` | `1` (default) | `10` |
-| | `subsample` | `1.0` (default) | `0.6` |
-| | `colsample_bytree` | `1.0` (default) | `1.0` |
-| | `reg_alpha` | `0` (default) | `0.5` |
-| | `reg_lambda` | `1.0` (default) | `5.0` |
-| **Hybrid** | ANN-related parameter | Stage-1 `MLP(16, 8)`, `relu`, `alpha=0.0001` (in-sample `ptr`) | Stage-1 `MLP(16, 8)`, `tanh`, `alpha=0.1` (**OOF `GroupKFold(6)` `ptr`**) |
-| | XGBoost-related parameter | Stage-2 `XGB_P` (`depth=3`, `lr=0.05`, `mcw=10`, `rl=5.0`) | Stage-2 regularized XGBoost (`depth=2`, `lr=0.03`, `mcw=15`, `rl=10.0`, `sub=0.7`, `col=0.8`) |
-| | Other hybrid parameter | `thr=0.45`, `15` features + 1 ANN prob, Real-Only | `thr=0.45`, `15` features + 1 OOF ANN prob, Real-Only |
+| **ANN** | `hidden_layer_sizes` | `(100,)` | `(16,)` (15/19 folds; searched `{(16, 8), (16,)}`) |
+| | `activation` | `relu` | `tanh` (11/19 folds; searched `{relu, tanh}`) |
+| | `alpha` | `0.0001` | `1.0` (11/19 folds; searched `{1e-4, 0.01, 0.1, 1.0}`) |
+| | `solver` / `max_iter` | `adam` / `200` | `adam` / `200` |
+| **XGBoost** | `n_estimators` / `max_depth` | `100` / `6` | `200` (18/19) / `2` (17/19) |
+| | `learning_rate` / `min_child_weight` | `0.3` / `1` | `0.05` (11/19) / `10` (8/19) |
+| | `subsample` / `colsample_bytree` | `1.0` / `1.0` | `0.7` (7/19) / `0.8` (14/19) |
+| | `reg_alpha` / `reg_lambda` | `0` / `1.0` | `1.0` (16/19) / `10.0` (13/19) |
+| **Hybrid** | Stage-1 ANN (OOF `GroupKFold(6)`) | Default `MLPClassifier` | Nested-best `MLPClassifier` (`adam`, `max_iter=200`) |
+| | Stage-2 XGBoost | Default `XGBClassifier` | `n_estimators=200` (16/19), `max_depth=2` (16/19), `lr=0.05` (11/19), `mcw=10` (10/19), `sub=0.8` (15/19), `col=0.8` (12/19), `reg_alpha=1.0` (16/19), `reg_lambda=10.0` (15/19) |
 
 ---
 
-**Table Y. Classification performance before and after optimisation (19 Real Drivers, Zero Synthetic Data)**
+**Table Y. Classification performance before and after strictly nested optimisation (19 Real Drivers)**
 
-| Model | Metric (%) | Before optimisation | After optimisation |
+| Model | Metric | Before optimisation | After optimisation |
 | :--- | :--- | :---: | :---: |
-| **ANN** | Accuracy | 76.83 | 77.92 |
-| | Precision | 86.36 | 87.07 |
-| | Recall | 65.47 | 67.23 |
-| | F1-score | 0.7448 | 0.7587 |
-| | Specificity | 88.96 | 89.34 |
-| **XGBoost** | Accuracy | 75.60 | 77.71 |
-| | Precision | 83.66 | 87.00 |
-| | Recall | 65.54 | 66.81 |
-| | F1-score | 0.7350 | 0.7558 |
-| | Specificity | 86.34 | 89.34 |
-| **Hybrid ANN–XGBoost** | Accuracy | 75.67 | 80.17 |
-| | Precision | 81.49 | 89.89 |
-| | Recall | 68.42 | 69.41 |
-| | F1-score | 0.7439 | 0.7833 |
-| | Specificity | 83.41 | 91.67 |
+| **ANN** (`thr=0.50`) | Accuracy (%) | 76.83 | 75.71 |
+| | Precision (%) | 86.36 | 86.38 |
+| | Recall (%) | 65.47 | 62.87 |
+| | F1-score | 0.7448 | 0.7277 |
+| | Specificity (%) | 88.96 | 89.41 |
+| **XGBoost** (`thr=0.50`) | Accuracy (%) | 75.60 | **79.05** |
+| | Precision (%) | 83.66 | **91.30** |
+| | Recall (%) | 65.54 | 65.68 |
+| | F1-score | 0.7350 | 0.7640 |
+| | Specificity (%) | 86.34 | **93.32** |
+| **Hybrid ANN–XGBoost** (`thr=0.45`) | Accuracy (%) | 74.26 | **78.98** |
+| | Precision (%) | 82.09 | 88.92 |
+| | Recall (%) | 64.14 | **67.72** |
+| | F1-score | 0.7201 | **0.7689** |
+| | Specificity (%) | 85.06 | 90.99 |
 
-## Reproducible Script & Output
-- Script: `run_real_only_hybrid_final.py`
-- Results CSV: `frozen_revision_outputs/real_only_hybrid_final_table_y.csv`
-- Significance JSON: `frozen_revision_outputs/real_only_hybrid_final_sig.json`
+- **Significance (`Hybrid_After` vs. `Hybrid_Before`):** `p_McNemar = 1.02e-14`, `p_Wilcoxon = 0.0130`.
